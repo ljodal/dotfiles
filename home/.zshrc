@@ -1,5 +1,5 @@
-# Enable completions from zsh-completions
-fpath=(/usr/local/share/zsh-completions $fpath)
+# Enable completions from zsh-completions (HOMEBREW_PREFIX is set in .zprofile)
+fpath=($HOMEBREW_PREFIX/share/zsh-completions $fpath)
 
 autoload -Uz compinit && compinit
 
@@ -12,11 +12,10 @@ alias la='ls -AlG'
 # Add local bin files to path
 export PATH="$HOME/.bin:$HOME/.local/bin:$PATH"
 
-# gettext (installed with homebrew)
-export PATH=$PATH:/usr/local/Cellar/gettext/0.19.8.1/bin
-
 # Enable direnv
-eval "$(direnv hook zsh)"
+if command -v direnv > /dev/null; then
+    eval "$(direnv hook zsh)"
+fi
 
 #
 # Python setup
@@ -44,16 +43,20 @@ export LSCOLORS=GxFxCxDxBxegedabagaced
 # Other stuff
 #
 
-export PATH="$HOME/.poetry/bin:$PATH";
-
 # Alias for less with synatx highlighting
 alias lessh='LESSOPEN="| src-hilite-lesspipe.sh %s" less -mR '
 
-# Add libpq (psql etc.) and postgresql to path
-export PATH="/usr/local/opt/postgresql@11/bin:$PATH"
-export PATH="/usr/local/opt/libpq/bin:$PATH"
+# Add libpq (psql etc.) to path
+export PATH="$HOMEBREW_PREFIX/opt/libpq/bin:$PATH"
 
-eval $(thefuck --alias)
+if command -v thefuck > /dev/null; then
+    eval $(thefuck --alias)
+fi
+
+# Completions for uv
+if command -v uv > /dev/null; then
+    eval "$(uv generate-shell-completion zsh)"
+fi
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
@@ -65,7 +68,7 @@ if [ -f "$HOME/google-cloud-sdk/completion.zsh.inc" ]; then . "$HOME/google-clou
 function setup-venv {
     readonly version=${1:?"Python version must be specified"}
 
-    "python$version" -m venv .venv
+    uv venv --python "$version"
     echo 'load_prefix "$(pwd)/.venv/"\nexport VIRTUAL_ENV="$(pwd)/.venv/"' >> .envrc
     direnv allow .
 }
