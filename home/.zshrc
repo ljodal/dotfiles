@@ -58,6 +58,17 @@ if command -v uv > /dev/null; then
     eval "$(uv generate-shell-completion zsh)"
 fi
 
+# Completions for idf.py. export.sh sets this up as well, but shell functions
+# do not survive direnv. Instead, load it on the first <tab> from whatever
+# ESP-IDF version direnv has activated.
+_idf_py_lazy() {
+    (( $+commands[idf.py] )) || return 1
+    eval "$(env _IDF.PY_COMPLETE=zsh_source idf.py)"
+    # The eval replaced this function as the completer for idf.py
+    [[ $_comps[idf.py] != _idf_py_lazy ]] && $_comps[idf.py] "$@"
+}
+compdef _idf_py_lazy idf.py
+
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
 

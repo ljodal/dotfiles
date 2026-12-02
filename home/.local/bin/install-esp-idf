@@ -1,0 +1,40 @@
+#!/bin/sh
+# Check out an ESP-IDF release and install its tools next to it.
+#
+#   install-esp-idf v5.5.1                 # tools for all targets
+#   install-esp-idf v5.5.1 esp32,esp32c6   # only these targets
+#
+# Result:
+#   $ESP_ROOT/<version>/idf     the checkout
+#   $ESP_ROOT/<version>/tools   IDF_TOOLS_PATH for this version
+#
+# Safe to re-run: it skips the clone and repeats the tool install.
+# To remove a version: rm -rf $ESP_ROOT/<version>
+
+set -eu
+
+ver="${1:?usage: install-esp-idf <version> [targets]}"
+targets="${2:-all}"
+root="${ESP_ROOT:-/opt/esp}"
+dir="$root/$ver"
+
+if [ ! -d "$dir/idf/.git" ]; then
+    mkdir -p "$dir"
+    git clone -b "$ver" --depth 1 https://github.com/espressif/esp-idf.git "$dir/idf"
+fi
+
+# Separate from the clone so an interrupted submodule fetch resumes on re-run.
+git -C "$dir/idf" submodule update --init --recursive --depth 1
+
+# Do not inherit a version that direnv activated in the current shell.
+unset IDF_PATH IDF_PYTHON_ENV_PATH
+
+IDF_TOOLS_PATH="$dir/tools" "$dir/idf/install.sh" "$targets"
+
+cat <<EOF
+
+Installed $ver. Put this in the project's .envrc:
+
+    export IDF_TOOLS_PATH=$dir/tools
+    . $dir/idf/export.sh
+EOF

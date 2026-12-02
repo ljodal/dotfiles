@@ -34,3 +34,6 @@ Run it again after adding a file.
 - The SSH key lives in the Secure Enclave and cannot be copied from another
   Mac. Create a new key on each machine, export the handle to
   `~/.ssh/id_ecdsa_sk_rk_ssh` and add the public key to GitHub.
+- `install-esp-idf <version>` checks out an ESP-IDF release with its tools in
+  `/opt/esp/<version>` (or `$ESP_ROOT`). The directory must exist and be
+  writable: `sudo mkdir /opt/esp && sudo chown $USER /opt/esp`.

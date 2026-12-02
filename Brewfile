@@ -13,6 +13,13 @@ cask "font-meslo-lg-nerd-font" # icons in neo-tree, select it in the terminal
 # Python
 brew "uv"
 
+# ESP-IDF (prerequisites for install-esp-idf)
+brew "python"
+brew "cmake"
+brew "ninja"
+brew "ccache"
+brew "dfu-util"
+
 # Tools
 brew "git"
 brew "gettext"              # django makemessages
