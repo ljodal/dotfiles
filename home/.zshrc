@@ -61,13 +61,27 @@ fi
 # Completions for idf.py. export.sh sets this up as well, but shell functions
 # do not survive direnv. Instead, load it on the first <tab> from whatever
 # ESP-IDF version direnv has activated.
-_idf_py_lazy() {
+_idf_py() {
     (( $+commands[idf.py] )) || return 1
-    eval "$(env _IDF.PY_COMPLETE=zsh_source idf.py)"
-    # The eval replaced this function as the completer for idf.py
-    [[ $_comps[idf.py] != _idf_py_lazy ]] && $_comps[idf.py] "$@"
+
+    if [[ -z $_idf_py_real ]]; then
+        eval "$(env _IDF.PY_COMPLETE=zsh_source idf.py)"
+        # The eval registered its own function for idf.py. Remember it and
+        # put this one back.
+        [[ $_comps[idf.py] == _idf_py ]] && return 1
+        _idf_py_real=$_comps[idf.py]
+        compdef _idf_py idf.py
+    fi
+
+    $_idf_py_real "$@"
+
+    # "build" is an alias for "all", and idf.py does not list aliases
+    if [[ $words[CURRENT] != -* ]]; then
+        local -a aliases=('build:Alias for all. Build the project.')
+        _describe -V unsorted aliases
+    fi
 }
-compdef _idf_py_lazy idf.py
+compdef _idf_py idf.py
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f "$HOME/google-cloud-sdk/path.zsh.inc" ]; then . "$HOME/google-cloud-sdk/path.zsh.inc"; fi
